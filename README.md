@@ -1,7 +1,5 @@
 # CalculaHTML
 
-<p align="center"><img src="assets/logo.svg" width="760" alt="CalculaHTML logo"></p>
-
 <p align="center">
   <a href="https://mark44928.github.io/CalculaHTML/"><img src="docs/screenshot.png" alt="CalculaHTML calculator" width="720"></a>
 </p>
