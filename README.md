@@ -1,5 +1,9 @@
 # CalculaHTML
 
+[![CI](https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml/badge.svg)](https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml)
+[![Pages](https://github.com/Mark44928/CalculaHTML/actions/workflows/pages.yml/badge.svg)](https://github.com/Mark44928/CalculaHTML/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 <p align="center">
   <a href="https://mark44928.github.io/CalculaHTML/"><img src="docs/screenshot.png" alt="CalculaHTML calculator" width="720"></a>
 </p>
