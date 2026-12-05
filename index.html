@@ -1349,6 +1349,11 @@ body {
 (function () {
   "use strict";
 
+  // Named limits (were bare magic numbers) — behavior unchanged.
+  const MAX_INPUT_LENGTH = 20; // max digits/chars kept in the current entry
+  const TOAST_VISIBLE_MS = 1600; // how long a toast stays on screen
+  const MAX_RESULT_LENGTH = 14; // trim/round results longer than this
+
   const displayExpr = document.getElementById("expr");
   const displayResult = document.getElementById("result");
   displayResult.addEventListener("dblclick", () => {
@@ -1414,7 +1419,7 @@ body {
     toast.textContent = msg;
     toast.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.remove("show"), 1600);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), TOAST_VISIBLE_MS);
   }
 
   function formatNumber(n) {
@@ -1425,7 +1430,7 @@ body {
     let s = String(n);
     if (s.includes("e") || s.includes("E")) return s;
     if (Number.isSafeInteger(n)) return s; // don't mangle exact integers to 12 digits
-    if (s.length > 14) {
+    if (s.length > MAX_RESULT_LENGTH) {
       const fixed = n.toPrecision(settings.precision || 12);
       return parseFloat(fixed).toString();
     }
@@ -1585,7 +1590,7 @@ body {
     } else {
       if (current === "0") current = d; else current += d;
     }
-    if (current.length > 20) current = current.slice(0, 20);
+    if (current.length > MAX_INPUT_LENGTH) current = current.slice(0, MAX_INPUT_LENGTH);
   }
 
   // >>> INPUTOP_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
