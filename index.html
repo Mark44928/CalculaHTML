@@ -701,15 +701,16 @@ body {
   font-weight: 500;
   padding: 0;
   height: 56px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--transition), color var(--transition);
+  transition: background var(--transition), color var(--transition), transform 120ms ease, box-shadow 160ms ease;
+  box-shadow: 0 1px 2px var(--shadow-color);
   position: relative;
 }
-.btn:hover { background: var(--btn-hover); }
-.btn:active { background: var(--btn-active); }
+.btn:hover { background: var(--btn-hover); transform: translateY(-1px); box-shadow: 0 6px 16px var(--shadow-color); }
+.btn:active { background: var(--btn-active); transform: translateY(1px); box-shadow: none; }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
 
 .btn .label { display:block; }
