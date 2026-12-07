@@ -601,8 +601,8 @@ body {
 
 /* ---------- Display ---------- */
 .display {
-  background: var(--display-bg);
-  border-radius: 12px;
+  background: var(--bg);
+  border-radius: 14px;
   padding: 14px 16px 10px;
   margin-bottom: 12px;
   min-height: 110px;
@@ -672,7 +672,7 @@ body {
   font-weight: 500;
   padding: 0;
   height: 56px;
-  border-radius: 10px;
+  border-radius: 14px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
