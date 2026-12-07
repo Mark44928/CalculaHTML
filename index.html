@@ -31,7 +31,6 @@
 :root{--bg:#f4f1ea;--card:#fffdf9;--fg:#1d1b16;--muted:#6b6558;--accent:#b45309;--line:#e7e1d5}
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:780px;margin:2rem auto;background:var(--card);color:var(--fg);line-height:1.7;padding:2.5rem 2.75rem;border-radius:10px;box-shadow:0 1px 3px rgba(29,27,22,.08);border-top:3px solid var(--accent);-webkit-font-smoothing:antialiased}
 h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:2.1rem;font-weight:700;margin:0 0 .4rem;letter-spacing:-.01em}
 h2{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:1.2rem;font-weight:600;margin:2rem 0 .8rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
 p,li{color:var(--muted)}
@@ -78,7 +77,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   background: var(--bg);
   color: var(--fg);
   transition: background var(--transition), color var(--transition);
@@ -540,7 +539,7 @@ body {
 .theme-swatches button {
   width: 22px; height: 22px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+
   cursor: pointer;
   padding: 0;
 }
@@ -555,7 +554,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  flex: 1;
   padding-top: 4px;
   padding-bottom: 12px;
 }
@@ -594,7 +592,6 @@ body {
   appearance: none;
   background: var(--surface);
   color: var(--fg);
-  border: 1px solid var(--border);
   padding: 8px 34px 8px 12px;
   border-radius: var(--radius-sm);
   font: inherit;
@@ -612,7 +609,6 @@ body {
 .mode-btn {
   background: var(--btn-bg);
   color: var(--accent);
-  border: 1px solid var(--border);
   padding: 6px 14px;
   border-radius: var(--radius-sm);
   font-family: inherit;
@@ -630,11 +626,7 @@ body {
 
 /* ---------- Calculator card ---------- */
 .calc {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  transition: background var(--transition), border-color var(--transition);
+  padding: 0;
 }
 
 /* ---------- Display ---------- */
@@ -648,7 +640,6 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  border: 1px solid var(--border);
   overflow: hidden;
 }
 .display .expr {
@@ -702,7 +693,6 @@ body {
 }
 
 .btn {
-  border: 1px solid var(--border);
   background: var(--btn-bg);
   color: var(--btn-fg);
   font: inherit;
@@ -747,7 +737,6 @@ body {
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   max-height: 160px;
@@ -796,7 +785,7 @@ body {
 .greenit-info-btn {
   background: var(--surface);
   color: var(--fg);
-  border: 1px solid var(--border);
+
   border-radius: var(--radius-sm);
   padding: 6px 18px;
   font-size: .8rem;
@@ -826,7 +815,7 @@ body {
 }
 .greenit-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+
   border-radius: var(--radius);
   padding: 20px;
   max-width: 320px;
@@ -852,7 +841,7 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: .72rem;
   padding: 1px 5px;
-  border: 1px solid var(--border);
+
   border-radius: 4px;
   background: var(--surface);
   color: var(--fg);
@@ -878,7 +867,7 @@ body {
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
   background: var(--surface); color: var(--fg);
-  border: 1px solid var(--border);
+
   padding: 10px 16px; border-radius: var(--radius-sm);
   font-size: .85rem;
   opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
@@ -890,7 +879,7 @@ body {
 .meta-btn {
   background: var(--surface-2);
   color: var(--accent);
-  border: 1px solid var(--border);
+
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   font-size: .72rem;
@@ -964,7 +953,6 @@ body {
 /* ---------- Mid-size screens (landscape phones / small tablets) ---------- */
 @media (min-width: 421px) and (max-width: 768px) {
   .app { width: min(460px, 96vw); }
-  .calc { padding: 12px; }
   .btn { height: 52px; font-size: .95rem; }
   .display .result { font-size: 2rem; }
   .key-row { gap: 8px; }
@@ -987,7 +975,7 @@ body {
 .graph-controls input[type="text"],
 .graph-controls input[type="number"],
 .graph-controls select {
-  background: var(--surface-2); color: var(--fg); border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--fg);
   border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .85rem; min-width: 0;
 }
 .graph-controls input[type="text"] { flex: 1 1 220px; font-family: ui-monospace, monospace; }
@@ -998,7 +986,7 @@ body {
 .graph-controls select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #graphCanvas {
   display: block; width: 100%; height: auto; background: var(--surface-2);
-  border: 1px solid var(--border); border-radius: 10px;
+ border-radius: 10px;
 }
 .graph-msg { min-height: 1.2em; margin: 8px 0 0; font-size: .8rem; color: var(--fg-dim); }
 .graph-msg.err { color: var(--danger); }
@@ -1011,21 +999,16 @@ body {
 .units-card { width: min(620px, 96vw); }
 .unit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin: 12px 0; }
 .unit-grid label { display: flex; flex-direction: column; gap: 5px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-dim); min-width: 0; }
-.unit-grid select, .unit-grid input { width: 100%; background: var(--surface-2); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; font: inherit; font-size: .9rem; min-width: 0; }
+.unit-grid select, .unit-grid input { width: 100%; background: var(--surface-2); color: var(--fg); border-radius: 9px; padding: 9px 10px; font: inherit; font-size: .9rem; min-width: 0; }
 .unit-grid select:focus-visible, .unit-grid input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .unit-grid .meta-btn { height: 39px; white-space: nowrap; }
-.unit-result { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.unit-result { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }
 .unit-result output { flex: 1; font-size: clamp(1.25rem, 5vw, 1.8rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 540px) { .unit-grid { grid-template-columns: 1fr 1fr; } .unit-grid label:nth-child(4) { grid-column: 1 / -1; } .unit-grid .meta-btn { grid-column: 1 / -1; } }
 
 </style>
 </head>
 <body>
-<div class="badges">
-  <a href="https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/Mark44928/CalculaHTML/actions/workflows/pages.yml"><img alt="Pages" src="https://github.com/Mark44928/CalculaHTML/actions/workflows/pages.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-</div>
   <div class="app">
     <header class="topbar">
       <div class="brand">
