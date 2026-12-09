@@ -631,9 +631,9 @@ body {
 
 /* ---------- Display ---------- */
 .display {
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 14px 16px 10px;
+  background: var(--display-bg);
+  border-radius: 20px;
+  padding: 18px 20px 12px;
   margin-bottom: 12px;
   min-height: 110px;
   display: flex;
@@ -641,7 +641,6 @@ body {
   justify-content: space-between;
   gap: 6px;
   overflow: hidden;
-  box-shadow: inset 0 1px 3px var(--shadow-color);
 }
 .display .expr {
   font-family: var(--mono);
@@ -702,17 +701,16 @@ body {
   font-weight: 500;
   padding: 0;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 16px;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--transition), color var(--transition), transform 120ms ease, box-shadow 160ms ease;
-  box-shadow: 0 1px 2px var(--shadow-color);
+  transition: background var(--transition), color var(--transition);
   position: relative;
 }
-.btn:hover { background: var(--btn-hover); transform: translateY(-1px); box-shadow: 0 6px 16px var(--shadow-color); }
-.btn:active { background: var(--btn-active); transform: translateY(1px); box-shadow: none; }
-.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.btn:hover { background: var(--btn-hover); }
+.btn:active { background: var(--btn-active); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .btn .label { display:block; }
 .btn .sub { display:block; font-size: .62rem; color: var(--fg-dim); margin-top: 2px; }
@@ -739,8 +737,8 @@ body {
 
 .panel {
   background: var(--surface);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  border-radius: 16px;
+  padding: 12px 14px;
   max-height: 160px;
   overflow: auto;
   transition: background var(--transition);
@@ -759,9 +757,8 @@ body {
 }
 .panel h3 button:hover { color: var(--fg); background: var(--btn-hover); }
 .panel .list { font-family: var(--mono); font-size: .8rem; line-height: 1.5; }
-.panel .list .row { display:flex; justify-content:space-between; gap:8px; padding:2px 0; border-bottom: 1px dashed var(--border); cursor:pointer; transition:background .12s ease; }
+.panel .list .row { display:flex; justify-content:space-between; gap:8px; padding:5px 6px; border-radius:8px; cursor:pointer; transition:background .12s ease; }
 .panel .list .row:hover { background: var(--surface-2); }
-.panel .list .row:last-child { border-bottom: none; }
 .panel .list .row .e { color: var(--fg-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .panel .list .row .r { color: var(--fg); font-weight:600; }
 .panel .empty { color: var(--fg-dim); font-style: italic; font-size:.8rem; padding: 4px 0; }

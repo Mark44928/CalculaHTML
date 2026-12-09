@@ -8,6 +8,8 @@
   <a href="https://mark44928.github.io/CalculaHTML/"><img src="docs/screenshot.png" alt="CalculaHTML calculator" width="720"></a>
 </p>
 
+<!-- screenshot.png is from Nov 2026 (pre-flat-polish); live demo shows current UI -->
+
 <p align="center">
   <img src="https://img.shields.io/github/license/Mark44928/CalculaHTML" alt="License">
   <a href="https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml"><img src="https://github.com/Mark44928/CalculaHTML/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
