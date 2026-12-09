@@ -168,7 +168,7 @@ body {
   --surface-2: #414868;
   --fg: #c0caf5;
   --fg-muted: #a9b1d6;
-  --fg-dim: #a9b1d6;
+  --fg-dim: #565f89;
   --accent: #7aa2f7;
   --accent-2: #bb9af7;
   --accent-3: #f7768e;
@@ -194,7 +194,7 @@ body {
   --surface-2: #6272a4;
   --fg: #f8f8f2;
   --fg-muted: #f8f8f2;
-  --fg-dim: #f8f8f2;
+  --fg-dim: #6272a4;
   --accent: #bd93f9;
   --accent-2: #ff79c6;
   --accent-3: #ff5555;
@@ -219,8 +219,8 @@ body {
   --surface: #434c5e;
   --surface-2: #4c566a;
   --fg: #d8dee9;
-  --fg-muted: #d8dee9;
-  --fg-dim: #d8dee9;
+  --fg-muted: #e5e9f0;
+  --fg-dim: #4c566a;
   --accent: #88c0d0;
   --accent-2: #b48ead;
   --accent-3: #bf616a;
