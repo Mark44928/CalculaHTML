@@ -41,6 +41,18 @@ body {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+/* Kill native button chrome everywhere — without this the UA stylesheet's
+   outset bevel + default border draw UNDER our flat backgrounds and the
+   keys/controls read as Win95 raised buttons. */
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
 /* ---------- Theme: Dark (default modern) ---------- */
 [data-theme="dark"] {
   --bg: #0f1115;
