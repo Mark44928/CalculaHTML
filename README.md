@@ -22,6 +22,12 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
 
 **Live demo:** https://mark44928.github.io/CalculaHTML/
 
+<!-- screenshots -->
+
+## Screenshots
+
+![CalculaHTML (live site)](docs/screenshot-web.png)
+
 ## Features
 
 - Basic arithmetic: `+ − × ÷`, percentages, sign toggle, backspace
