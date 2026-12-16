@@ -31,16 +31,21 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
 ## Features
 
 - Basic arithmetic: `+ − × ÷`, percentages, sign toggle, backspace
-- Scientific functions: `sin cos tan log ln √ x² x³ x^y 1/x n!`, constants `π` and `e`
+- **Ans key** — insert the last answer (button or <kbd>A</kbd>); pressing `=`
+  again repeats the last operation
+- Scientific functions: `sin cos tan log ln √ x² x³ x^y 1/x n!`, constants
+  `π`, `e`, `τ` and `φ`
 - Memory: `MC MR M+ M− MS`
-- History tape with up to 100 entries — copy it, or **download it as CSV**
+- History tape with up to 100 entries — **live filter box** (matches
+  expression or result), copy it, or **download it as CSV**
   (proper RFC 4180 quoting) for spreadsheets and record keeping
 - **Keyboard history recall** — press `↑` / `↓` to step through previous
   expressions without leaving the keypad; typing resumes your draft
 - **Share links** — copy a URL that restores the latest calculation and result
   when opened (expression and value live in the URL fragment, no backend)
 - 17 themes + System (auto light/dark): Dark, Light, Gruvbox, Everforest, Tokyo Night, Dracula, Nord, Catppuccin Mocha, One Dark, Solarized Dark, Rose Pine, Monokai, GitHub Dark, Old Dark, Greenit, Bluney, Yellen
-- Keyboard support, copy result, angle mode (DEG/RAD)
+- Keyboard support, copy result, angle mode (DEG/RAD) that **persists across
+  reloads** (and feeds the graph parser)
 - **Function graph** — press <kbd>G</kbd> for a canvas plot of `y = f(x)`:
   `x`, `+ − * / ^`, `sin cos tan ln log log2 sqrt abs exp` and constants
   `pi tau phi e`, implicit multiplication (`2x`, `3sin(x)`), custom x-range,
@@ -53,9 +58,15 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
 - **Unit converter** — press <kbd>U</kbd> for length, mass, temperature, data,
   speed, time, volume, area and energy conversions, with swap and copy result
 - **Keyboard shortcut overlay** — press <kbd>?</kbd> any time to see every
-  shortcut (operators, scientific keys, percent semantics, Esc to close)
+  shortcut (operators, scientific keys, percent semantics, Esc to close).
+  Open dialogs own the keyboard while they are up: <kbd>Esc</kbd> (or the
+  dialog's own key — <kbd>G</kbd>, <kbd>U</kbd>, <kbd>?</kbd>) closes them and
+  no other key leaks into the calculator behind; focus is trapped inside and
+  returned to the opener on close
 - Responsive layout, accessible controls, reduced-motion friendly
-- Progressive Web App: installable, offline-capable (manifest + service worker)
+- Progressive Web App: installable, offline-capable (manifest + service
+  worker), with **app shortcuts** that deep-link straight into the graph,
+  the unit converter or the shortcut overlay
 - No frameworks and no build step. Google Fonts load when online and fall back to system fonts offline.
 - v1.1.0 also fixes: `%` now means "percent **of the pending operand**" for
   `+`/`−` (200+10% = 220), undo/redo restore the history tape, the service
@@ -75,14 +86,23 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
   preset tests alongside the graph parser suite.
 - v1.5.0 adds **animated graphs**: expressions can use `t`, a slider selects the
   value, and **Play t** animates it without adding another parser or dependency.
-- v1.8.0 adds the **Yellen** gold theme and refreshes the service-worker shell.
-- v1.9.0 persists the calculation history across reloads (last 100 entries,
-  filtered against corrupt storage) so the tape survives closing the app.
 - v1.6.0 adds the graph **Estimate area** toggle: a 1000-panel Simpson's-rule
   estimate of ∫ f₁(x) dx over the current x-range (first curve only, even with
   overlays plotted), shown in the status line; invalid, empty, non-finite or
   too-wide cases show an error instead of crashing. One new Simpson self-check,
   98 checks in total.
+- v1.8.0 adds the **Yellen** gold theme and refreshes the service-worker shell.
+- v1.9.0 persists the calculation history across reloads (last 100 entries,
+  filtered against corrupt storage) so the tape survives closing the app.
+- v1.10.0 adds the **history tape filter**, **Ans recall** with repeat-equals,
+  a persisted **DEG/RAD angle mode**, PWA **app shortcuts** (deep links to the
+  graph, unit converter and shortcut overlay) and hardened **modal keyboard
+  handling**: open dialogs trap focus, restore it to the opener on close and
+  swallow every key that would otherwise leak into the calculator behind them.
+  Function keys no longer fire on the placeholder operand of a pending chain
+  (`5 + sin` applies to the 5, not to `sin(0)`), and the single-file sync now
+  anchors on `<script id="calcEngine">` so the head theme-boot snippet can
+  coexist with it.
 
 ## Install as an app (PWA)
 
@@ -117,17 +137,24 @@ Switch themes from the dropdown or the color swatches. The choice is saved in `l
 |---|---|
 | `0-9`, `.` | input |
 | `+ - * / ^` | operators |
-| `Enter` / `=` | evaluate |
+| `Enter` / `=` | evaluate (press again to repeat the last operation) |
 | `↑` / `↓` | recall previous / next expression from history |
 | `Backspace` | delete |
-| `Esc` | clear all |
+| `Esc` | clear all (closes an open dialog first) |
 | `Delete` | clear entry |
 | `%` | percent |
+| `A` | Ans — insert the last answer |
 | `S` `C` `T` | sin / cos / tan |
 | `L` `R` `Q` `I` `F` | ln / √ / x² / 1÷x / n! |
 | `P` | π |
 | `G` | graph `y = f(x)` (self-contained parser) |
 | `U` | unit converter |
+| `?` | keyboard shortcut overlay |
+
+While a dialog is open it owns the keyboard: <kbd>Esc</kbd> or the dialog's
+own key (<kbd>G</kbd>, <kbd>U</kbd>, <kbd>?</kbd>) closes it, and every other
+key — including <kbd>Ctrl</kbd>+<kbd>Z</kbd> — is kept away from the
+calculator behind it. Text fields inside dialogs keep their native keys.
 
 ## Project structure
 
@@ -162,12 +189,15 @@ No dependencies to install.
 
 ```bash
 npm run check        # node --check js/app.js
-make check           # node --check + manifest + CSS sync verification
+make check           # node --check + manifest + inline CSS/JS sync verification
 make sync-size       # sync css/styles.css into index.html inline <style>
+make sync-js         # sync js/app.js into index.html <script id="calcEngine">
 make start           # python3 -m http.server 8080
 ```
 
-CI runs the JavaScript syntax check and validates `manifest.webmanifest` on every push and pull request.
+CI runs `make check` — syntax checks, manifest validation, inline CSS/JS sync,
+the theme-drift guard and every test suite — plus the CSV and logic suites,
+on every push and pull request.
 
 ## Browser support
 

@@ -1,4 +1,4 @@
-// Regression tests for the g(x) graph compiler in js/app.js.
+// Regression tests for the f(x) graph compiler in js/app.js.
 // The compiler is extracted from the IIFE so this runs headless in Node.
 import fs from "node:fs";
 

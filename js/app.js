@@ -10,6 +10,7 @@
   const displayExpr = document.getElementById("expr");
   const displayResult = document.getElementById("result");
   displayResult.addEventListener("dblclick", () => {
+    if (current === "Error") return;
     if (navigator.clipboard) navigator.clipboard.writeText(current).then(() => showToast("Copied result")).catch(() => showToast("Copy failed"));
   });
   const displayMem = document.getElementById("memIndicator");
@@ -23,6 +24,8 @@
   let previous = "";
   let operator = null;
   let justEvaluated = false;
+  let lastAnswer = "0";
+  let repeatOp = null;
   let memory = 0;
   let hasMemory = false;
   const history = loadHistory();
@@ -68,11 +71,57 @@
   }
   // <<< HISTORYSTORE_END
 
+  // >>> ANS_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
+  function insertAns(current, justEvaluated, lastAnswer) {
+    if (lastAnswer === "Error" || lastAnswer === "" || lastAnswer === undefined || lastAnswer === null) return current;
+    if (justEvaluated || current === "0" || current === "Error") return lastAnswer;
+    return (current + lastAnswer).slice(0, 20);
+  }
+  function repeatEquals(previous, operator, current, justEvaluated) {
+    if (!justEvaluated || !previous || !operator) return null;
+    const parts = String(previous).split(" ");
+    if (parts.length < 3) return null;
+    const operand = parts[parts.length - 1];
+    if (!operand || operand === current) return null;
+    const sym = { "+": "+", "−": "-", "×": "*", "÷": "/", "^": "^", "%": "%" }[parts[parts.length - 2]];
+    return { operator: sym || operator, operand };
+  }
+  // <<< ANS_END
+
+  // >>> KEYGUARD_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
+  // One decision point for window-level keys while a modal is open, so keys
+  // can never leak into the calculator (or undo/redo) behind it. Returns:
+  //   "allow"        no modal open — the calculator may handle the key
+  //   "close:<name>" the key closes the topmost open modal
+  //   "native"       focus is in a form control — the field owns the key
+  //   "ignore"       swallow it; it must not reach the calculator
+  const KEYGUARD_STACK = ["graph", "units", "help", "settings", "greenit"];
+  const KEYGUARD_TOGGLES = { graph: ["g", "G"], units: ["u", "U"], help: ["?"], settings: [], greenit: [] };
+  function keyGuard(openModals, key, targetTag) {
+    const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(String(targetTag || ""));
+    const open = KEYGUARD_STACK.filter((name) => !!(openModals && openModals[name]));
+    if (inField) {
+      return key === "Escape" && open.length ? "close:" + open[0] : "native";
+    }
+    if (!open.length) return "allow";
+    if (key === "Escape") return "close:" + open[0];
+    const toggles = KEYGUARD_TOGGLES[open[0]] || [];
+    return toggles.indexOf(key) >= 0 ? "close:" + open[0] : "ignore";
+  }
+  // <<< KEYGUARD_END
+
   function showToast(msg) {
     toast.textContent = msg;
     toast.classList.add("show");
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => toast.classList.remove("show"), TOAST_VISIBLE_MS);
+  }
+
+  // Screen-reader announcements for actions without a toast (the result
+  // itself is already announced by the #result live region).
+  function announce(msg) {
+    const el = document.getElementById("calcAnnounce");
+    if (el) el.textContent = msg;
   }
 
   function formatNumber(n) {
@@ -105,7 +154,9 @@
     if (operator && !justEvaluated) {
       displayExpr.textContent = (previous || "") + " " + symbolFor(operator);
     } else if (justEvaluated && previous) {
-      displayExpr.textContent = previous.includes(" ") ? previous : "";
+      // Evaluated chains always carry spaces ("2 + 3"); a space-free previous
+      // comes from a restored share link and must still show on the expr line.
+      displayExpr.textContent = previous;
     } else {
       displayExpr.textContent = "";
     }
@@ -117,10 +168,10 @@
       displayMem.classList.add("inactive");
     }
     angleIndicator.textContent = angleMode.toUpperCase();
-  const copyBtn = document.getElementById("copyBtn");
-  if (copyBtn) {
-    copyBtn.disabled = (current === "Error");
-  }
+    const copyBtn = document.getElementById("copyBtn");
+    if (copyBtn) {
+      copyBtn.disabled = (current === "Error");
+    }
     renderBases();
   }
 
@@ -157,14 +208,31 @@
     if (history.length > 100) history.pop();
     renderHistory();
   }
+  // >>> HISTFILTER_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
+  // Display-only filter for the tape. Rows keep their index in the full
+  // history (i) so delete/reuse still hit the right entry while filtered.
+  function historyFilter(entries, query) {
+    const q = String(query || "").trim().toLowerCase();
+    const rows = (Array.isArray(entries) ? entries : []).map((h, i) => ({ i, expr: h.expr, result: h.result }));
+    if (!q) return rows;
+    return rows.filter((row) => String(row.expr).toLowerCase().includes(q) || String(row.result).toLowerCase().includes(q));
+  }
+  // <<< HISTFILTER_END
+
+  let historyQuery = "";
   function renderHistory() {
     saveHistory();
     if (history.length === 0) {
       historyList.innerHTML = '<div class="empty">No calculations yet</div>';
       return;
     }
-    historyList.innerHTML = history.map((h, i) =>
-      `<div class="row" data-i="${i}" title="Click to reuse result"><span class="e">${escapeHtml(h.expr)}</span><span class="r">${escapeHtml(h.result)}</span><button class="hist-del" data-del="${i}" title="Delete" aria-label="Delete history entry">×</button></div>`
+    const rows = historyFilter(history, historyQuery);
+    if (!rows.length) {
+      historyList.innerHTML = '<div class="empty">No matches for “' + escapeHtml(String(historyQuery).trim()) + '”</div>';
+      return;
+    }
+    historyList.innerHTML = rows.map((row) =>
+      `<div class="row" data-i="${row.i}" title="Click to reuse result"><span class="e">${escapeHtml(row.expr)}</span><span class="r">${escapeHtml(row.result)}</span><button class="hist-del" data-del="${row.i}" title="Delete" aria-label="Delete history entry">×</button></div>`
     ).join("");
   }
   // >>> HISTORYNAV_BEGIN
@@ -249,7 +317,10 @@
   // >>> INPUTOP_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
   function inputOperator(op) {
     if (current === "Error") { current = "0"; operator = null; justEvaluated = false; return; }
-    if (operator && !justEvaluated) {
+    // Evaluate any armed chain first — including chains left armed by a
+    // sci key on a typed operand (justEvaluated), so "5 + 3 sin + 2" keeps
+    // the pending 5 instead of dropping it.
+    if (operator !== null) {
       evaluate(true);
       // A failed chain (e.g. division by zero) must not arm the new operator
       // on top of the Error state, or every later "=" returns NaN.
@@ -264,7 +335,16 @@
 
   function evaluate(silent) {
     resetHistoryCursor();
-    if (operator === null) { justEvaluated = true; return; }
+    if (operator === null) {
+      if (!silent && justEvaluated) {
+        const rep = repeatEquals(previous, repeatOp, current, justEvaluated);
+        if (rep) {
+          previous = current;
+          current = rep.operand;
+          operator = rep.operator;
+        } else { justEvaluated = true; return; }
+      } else { justEvaluated = true; return; }
+    }
     const a = parseFloat(previous);
     const b = parseFloat(current);
     let res;
@@ -282,6 +362,7 @@
     const exprStr = previous + " " + symbolFor(operator) + " " + current;
     const resStr = formatNumber(res);
     if (!silent) pushHistory(exprStr, resStr);
+    if (resStr !== "Error") { lastAnswer = resStr; repeatOp = operator; }
     current = resStr;
     previous = exprStr;
     operator = null;
@@ -296,9 +377,18 @@
 
   function clearAll() {
     current = "0"; previous = ""; operator = null; justEvaluated = false;
+    repeatOp = null;
     resetHistoryCursor();
   }
   function clearEntry() { current = "0"; resetHistoryCursor(); }
+  function recallAnswer() {
+    resetHistoryCursor();
+    const before = current;
+    current = insertAns(current, justEvaluated, lastAnswer);
+    if (current !== before) announce("Answer recalled");
+    justEvaluated = false;
+    updateDisplay();
+  }
   function backspace() {
     resetHistoryCursor();
     if (justEvaluated) return;
@@ -326,6 +416,7 @@
       result = v / 100;
     }
     current = formatNumber(result);
+    if (current !== "Error") lastAnswer = current;
     justEvaluated = false;
   }
 
@@ -356,7 +447,9 @@
     sign: (x) => Math.sign(x),
     rand: () => Math.random(),
   };
-  let angleMode = "deg";
+  let angleMode = (() => {
+    try { return localStorage.getItem("calc-angle") === "rad" ? "rad" : "deg"; } catch (e) { return "deg"; }
+  })();
   function toRad(x) { return angleMode === "deg" ? (x * Math.PI / 180) : x; }
   function toDeg(x) { return angleMode === "deg" ? (x * 180 / Math.PI) : x; }
   function factorial(n) {
@@ -365,53 +458,83 @@
     let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
   }
 
+  // >>> SCIOP_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
+  // A function key must never fire on the placeholder 0 of an armed chain
+  // ("5 + sin" applies to the pending 5, not sin(0)), and must never leave
+  // the chain armed around a stale entry — that corrupts the next "=" or
+  // operator press. Constants and rand insert fresh values instead of
+  // transforming the pending operand, so they never consume the chain.
+  function sciOperand(name, current, previous, operator, justEvaluated) {
+    const freshValue = name === "pi" || name === "e" || name === "tau" || name === "phi" || name === "rand";
+    const pendingChain = !freshValue && operator !== null && previous !== "" && !justEvaluated && current === "0";
+    return {
+      x: pendingChain ? parseFloat(previous) : parseFloat(current),
+      consumePending: pendingChain,
+    };
+  }
+  // Ops that ask for extra input via prompt(): their pending chain may only be
+  // consumed once the extra input validates, so cancelling a prompt leaves the
+  // chain armed instead of silently dropping the pending operand.
+  const SCI_PROMPT_OPS = ["yroot", "nCr", "nPr", "mod"];
+  function sciPromptOp(name) { return SCI_PROMPT_OPS.indexOf(name) >= 0; }
+  // <<< SCIOP_END
+
   function applySci(name) {
     resetHistoryCursor();
-    const x = parseFloat(current);
+    const sel = sciOperand(name, current, previous, operator, justEvaluated);
+    const x = sel.x;
+    const appliedTo = sel.consumePending ? previous : current;
+    const consumePending = () => { if (sel.consumePending) { previous = ""; operator = null; } };
+    if (sel.consumePending && !sciPromptOp(name)) consumePending();
     if (name === "pi") { current = formatNumber(Math.PI); justEvaluated = false; updateDisplay(); beep(660); return; }
     if (name === "e") { current = formatNumber(Math.E); justEvaluated = false; updateDisplay(); beep(660); return; }
     if (name === "tau") { current = formatNumber(Math.PI * 2); justEvaluated = false; updateDisplay(); beep(660); return; }
     if (name === "phi") { current = formatNumber((1 + Math.sqrt(5)) / 2); justEvaluated = false; updateDisplay(); beep(660); return; }
-    if (name === "pow10") { current = formatNumber(Math.pow(10, x)); justEvaluated = true; pushHistory("10^(" + x + ")", current); updateDisplay(); beep(550); return; }
-    if (name === "pow2") { current = formatNumber(Math.pow(2, x)); justEvaluated = true; pushHistory("2^(" + x + ")", current); updateDisplay(); beep(550); return; }
+    if (name === "pow10") { current = formatNumber(Math.pow(10, x)); if (current !== "Error") lastAnswer = current; justEvaluated = true; pushHistory("10^(" + x + ")", current); updateDisplay(); beep(550); return; }
+    if (name === "pow2") { current = formatNumber(Math.pow(2, x)); if (current !== "Error") lastAnswer = current; justEvaluated = true; pushHistory("2^(" + x + ")", current); updateDisplay(); beep(550); return; }
     if (name === "yroot") {
-      // use current as y, ask? Use previous? Simplify: sqrt of x already; yroot needs two operands. Implement as x^(1/y) using previous? Skip complex; use nth root via prompt
+      // nth root: ask for the degree, then compute x^(1/n)
       const n = parseFloat(prompt("Root degree n:", "2"));
       if (isNaN(n) || n === 0) return;
+      consumePending();
       const r = Math.pow(x, 1 / n);
       pushHistory(n + "√(" + x + ")", formatNumber(r));
-      current = formatNumber(r); justEvaluated = true; updateDisplay(); return;
+      current = formatNumber(r); if (current !== "Error") lastAnswer = current; justEvaluated = true; updateDisplay(); return;
     }
     if (name === "nCr") {
       const n = Math.round(x);
       const r = Math.round(parseFloat(prompt("r:", "0")));
       if (isNaN(r)) return;
-      current = formatNumber(comb(n, r)); justEvaluated = true;
+      consumePending();
+      current = formatNumber(comb(n, r)); if (current !== "Error") lastAnswer = current; justEvaluated = true;
       pushHistory("C(" + n + "," + r + ")", current); updateDisplay(); return;
     }
     if (name === "nPr") {
       const n = Math.round(x);
       const r = Math.round(parseFloat(prompt("r:", "0")));
       if (isNaN(r)) return;
-      current = formatNumber(perm(n, r)); justEvaluated = true;
+      consumePending();
+      current = formatNumber(perm(n, r)); if (current !== "Error") lastAnswer = current; justEvaluated = true;
       pushHistory("P(" + n + "," + r + ")", current); updateDisplay(); return;
     }
     if (name === "mod") {
       const m = parseFloat(prompt("modulus:", "1"));
       if (isNaN(m) || m === 0) return;
+      consumePending();
       const r = x % m;
       pushHistory("mod(" + x + "," + m + ")", formatNumber(r));
-      current = formatNumber(r); justEvaluated = true; updateDisplay(); return;
+      current = formatNumber(r); if (current !== "Error") lastAnswer = current; justEvaluated = true; updateDisplay(); return;
     }
     if (name === "rand") {
-      current = formatNumber(Math.random()); justEvaluated = false; updateDisplay(); return;
+      current = formatNumber(Math.random()); justEvaluated = false; lastAnswer = current; updateDisplay(); return;
     }
     if (sci[name]) {
       let res;
       try { res = sci[name](x); } catch (e) { res = NaN; }
-      const exprStr = name + "(" + current + ")";
+      const exprStr = name + "(" + appliedTo + ")";
       pushHistory(exprStr, formatNumber(res));
       current = formatNumber(res);
+      if (current !== "Error") lastAnswer = current;
       justEvaluated = true;
     }
     updateDisplay();
@@ -463,10 +586,12 @@
   function applyTheme(name) {
     const effective = name === "system" ? systemTheme() : name;
     document.documentElement.setAttribute("data-theme", effective);
+    document.documentElement.style.colorScheme = effective === "light" ? "light" : "dark";
     try { localStorage.setItem("calc-theme", name); } catch (e) {}
     themeSelect.value = name;
     document.querySelectorAll(".theme-swatches button").forEach(b => {
       b.classList.toggle("active", b.dataset.theme === effective);
+      b.setAttribute("aria-pressed", b.dataset.theme === name ? "true" : "false");
     });
     const tc = document.querySelector('meta[name="theme-color"]');
     if (tc) tc.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7c9cff");
@@ -479,22 +604,50 @@
     btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
   });
 
+  function setModalOpen(modal, open, focusEl) {
+    if (!modal) return;
+    modal.classList.toggle("show", open);
+    modal.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) {
+      modal.removeAttribute("inert");
+      modal._opener = document.activeElement;
+      const target = focusEl && modal.contains(focusEl) ? focusEl : modal.querySelector("button, input, select, [href], [tabindex]");
+      if (target) target.focus();
+    } else {
+      modal.setAttribute("inert", "");
+      // Return focus to whatever opened the modal so keyboard users land
+      // back on the control they came from instead of the document start.
+      const opener = modal._opener;
+      modal._opener = null;
+      if (opener && document.contains(opener) && typeof opener.focus === "function") opener.focus();
+    }
+  }
+  function trapModalTab(modal, e) {
+    if (e.key !== "Tab") return;
+    const focusables = Array.prototype.filter.call(
+      modal.querySelectorAll("button, input, select, textarea, [href], [tabindex]:not([tabindex='-1'])"),
+      (el) => !el.disabled
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
   // Greenit info modal
   const greenitModal = document.getElementById("greenitModal");
   const greenitInfoBtn = document.getElementById("greenitInfoBtn");
   const greenitClose = document.getElementById("greenitClose");
   if (greenitInfoBtn) greenitInfoBtn.addEventListener("click", () => {
-    greenitModal.classList.add("show");
-    greenitModal.setAttribute("aria-hidden", "false");
+    setModalOpen(greenitModal, true, greenitClose);
   });
   if (greenitClose) greenitClose.addEventListener("click", () => {
-    greenitModal.classList.remove("show");
-    greenitModal.setAttribute("aria-hidden", "true");
+    setModalOpen(greenitModal, false);
   });
   if (greenitModal) greenitModal.addEventListener("click", (e) => {
     if (e.target === greenitModal) {
-      greenitModal.classList.remove("show");
-      greenitModal.setAttribute("aria-hidden", "true");
+      setModalOpen(greenitModal, false);
     }
   });
 
@@ -602,13 +755,11 @@
   const helpClose = document.getElementById("helpClose");
   function openHelp() {
     if (!helpModal) return;
-    helpModal.classList.add("show");
-    helpModal.setAttribute("aria-hidden", "false");
+    setModalOpen(helpModal, true, helpClose);
   }
   function closeHelp() {
     if (!helpModal) return;
-    helpModal.classList.remove("show");
-    helpModal.setAttribute("aria-hidden", "true");
+    setModalOpen(helpModal, false);
   }
   if (helpClose) helpClose.addEventListener("click", closeHelp);
   if (helpModal) helpModal.addEventListener("click", (e) => {
@@ -807,8 +958,7 @@
   function closeGraph() {
     stopGraphAnimation();
     if (!graphModal) return;
-    graphModal.classList.remove("show");
-    graphModal.setAttribute("aria-hidden", "true");
+    setModalOpen(graphModal, false);
   }
   function openGraph() {
     if (!graphModal) return;
@@ -816,8 +966,7 @@
     if (!graphExpr.value.trim()) graphExpr.value = "sin(x)";
     if (graphT) graphT.value = String(graphTime);
     renderGraphPresets("");
-    graphModal.classList.add("show");
-    graphModal.setAttribute("aria-hidden", "false");
+    setModalOpen(graphModal, true, graphExpr);
     drawGraph();
     graphExpr.focus();
     graphExpr.select();
@@ -867,15 +1016,13 @@
     const value = parseFloat(current);
     if (Number.isFinite(value)) unitInput.value = value;
     refreshUnits(true);
-    unitsModal.classList.add("show");
-    unitsModal.setAttribute("aria-hidden", "false");
+    setModalOpen(unitsModal, true, unitInput);
     unitInput.focus();
     unitInput.select();
   }
   function closeUnits() {
     if (!unitsModal) return;
-    unitsModal.classList.remove("show");
-    unitsModal.setAttribute("aria-hidden", "true");
+    setModalOpen(unitsModal, false);
   }
 
   function drawGraph() {
@@ -1051,13 +1198,11 @@
   function openSettings() {
     if (!settingsModal) return;
     syncSettingsUI();
-    settingsModal.classList.add("show");
-    settingsModal.setAttribute("aria-hidden", "false");
+    setModalOpen(settingsModal, true, settingsClose);
   }
   function closeSettings() {
     if (!settingsModal) return;
-    settingsModal.classList.remove("show");
-    settingsModal.setAttribute("aria-hidden", "true");
+    setModalOpen(settingsModal, false);
   }
   if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
   if (settingsClose) settingsClose.addEventListener("click", closeSettings);
@@ -1148,6 +1293,16 @@
   }
   // <<< SHARE_END
 
+  // >>> LAUNCHHASH_BEGIN — pure, extracted by tests/test_logic.mjs (keep DOM-free)
+  // PWA manifest shortcuts deep-link with #graph / #units / #help. Must not
+  // collide with the share fragment (#q=...) handled by parseShareHash.
+  const LAUNCH_MODALS = ["graph", "units", "help"];
+  function parseLaunchHash(hash) {
+    const raw = String(hash || "").replace(/^#/, "");
+    return LAUNCH_MODALS.indexOf(raw) >= 0 ? { modal: raw } : null;
+  }
+  // <<< LAUNCHHASH_END
+
   // >>> CSV_BEGIN — pure, extracted by tests/test_csv.mjs (keep DOM-free)
   // RFC 4180 CSV: quote everything that contains a comma, quote or newline,
   // and double embedded quotes. Expressions pasted in from anywhere (share
@@ -1200,6 +1355,13 @@
   });
   const clearHistoryBtn = document.getElementById("clearHistory");
   if (clearHistoryBtn) clearHistoryBtn.addEventListener("click", () => { history.length = 0; renderHistory(); resetHistoryCursor(); });
+  const historySearch = document.getElementById("historySearch");
+  if (historySearch) {
+    historySearch.addEventListener("input", () => { historyQuery = historySearch.value; renderHistory(); });
+    historySearch.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { historySearch.value = ""; historyQuery = ""; renderHistory(); }
+    });
+  }
 
   // Memory clear button
   const clearMemoryBtn = document.getElementById("clearMemory");
@@ -1208,7 +1370,7 @@
   // Button handling
   document.querySelectorAll(".btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const mutating = btn.dataset.action && !["copy","history-clear","settings","undo","redo"].includes(btn.dataset.action);
+      const mutating = btn.dataset.action && !["copy","history-clear","settings","undo","redo","angle"].includes(btn.dataset.action);
       // mem actions mutate
       if (mutating) pushUndo();
       handleAction(btn.dataset.action, btn);
@@ -1222,15 +1384,18 @@
   let calcMode = "scientific";
   const modeToggle = document.getElementById("modeToggle");
   function setMode(mode) {
+    const changed = calcMode !== mode;
     calcMode = mode;
     document.documentElement.setAttribute("data-mode", mode);
     if (modeToggle) {
       modeToggle.textContent = mode === "scientific" ? "Scientific" : "Basic";
       modeToggle.classList.toggle("basic", mode === "basic");
+      modeToggle.setAttribute("aria-pressed", mode === "scientific" ? "true" : "false");
     }
     sciContainers.forEach((c) => {
       c.style.display = mode === "basic" ? "none" : "";
     });
+    if (changed) announce(mode === "basic" ? "Basic mode" : "Scientific mode");
     try { localStorage.setItem("calc-mode", mode); } catch (e) {}
   }
   if (modeToggle) modeToggle.addEventListener("click", () => setMode(calcMode === "scientific" ? "basic" : "scientific"));
@@ -1245,7 +1410,7 @@
 
   function handleAction(action, btn) {
     if (!action) return;
-    if (["digit","dot","op","equals","clear","ce","back","sign","percent","sci","const","mem"].includes(action)) {
+    if (["digit","dot","op","equals","clear","ce","back","sign","percent","sci","const","mem","ans"].includes(action)) {
       resetHistoryCursor();
     }
     switch (action) {
@@ -1257,6 +1422,7 @@
       case "ce": clearEntry(); break;
       case "back": backspace(); break;
       case "sign": toggleSign(); break;
+      case "ans": recallAnswer(); break;
       case "percent": percent(); break;
       case "sci": applySci(btn.dataset.value); break;
       case "const": applySci(btn.dataset.value); break;
@@ -1271,7 +1437,9 @@
         break;
       case "angle":
         angleMode = angleMode === "deg" ? "rad" : "deg";
+        try { localStorage.setItem("calc-angle", angleMode); } catch (e) {}
         if (btn) btn.textContent = angleMode.toUpperCase();
+        syncAngleUI();
         showToast("Angle: " + angleMode.toUpperCase());
         break;
       case "copy": copyResult(); break;
@@ -1291,79 +1459,81 @@
     "+":"+", "-":"-", "*":"*", "x":"*", "X":"*", "/":"÷", "^":"^",
     "Enter":"=", "=":"=",
     "Backspace":"back", "Delete":"ce", "Escape":"clear",
-    "%":"percent",
+    "%":"percent", "a":"ans", "A":"ans",
   };
   let easterBuffer = "";
+  function openModalStates() {
+    return {
+      graph: isGraphOpen(),
+      units: isUnitsOpen(),
+      help: !!(helpModal && helpModal.classList.contains("show")),
+      settings: !!(settingsModal && settingsModal.classList.contains("show")),
+      greenit: !!(greenitModal && greenitModal.classList.contains("show")),
+    };
+  }
+  function closeAnyModal(name) {
+    if (name === "graph") closeGraph();
+    else if (name === "units") closeUnits();
+    else if (name === "help") closeHelp();
+    else if (name === "settings") closeSettings();
+    else if (name === "greenit") setModalOpen(greenitModal, false);
+  }
   window.addEventListener("keydown", (e) => {
+    // While a modal is open, keyGuard decides everything: Escape or the
+    // modal's own toggle key closes it, every other key is swallowed so it
+    // cannot leak into the calculator behind, and fields keep their keys.
+    const verdict = keyGuard(openModalStates(), e.key, e.target && e.target.tagName);
+    if (verdict === "native" || verdict === "ignore") return;
+    if (verdict.indexOf("close:") === 0) {
+      e.preventDefault();
+      closeAnyModal(verdict.slice(6));
+      return;
+    }
     if (e.metaKey || e.ctrlKey) {
       if (e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); updateDisplay(); }
       if (e.key.toLowerCase() === "c") { /* allow copy text */ }
       return;
     }
     const k = e.key;
-    if (!isGraphOpen() && !isUnitsOpen() && !(helpModal && helpModal.classList.contains("show")) && /^[0-9]$/.test(k)) {
+    if (/^[0-9]$/.test(k)) {
       easterBuffer = (easterBuffer + k).slice(-4);
       if (easterBuffer === "1337") { easterBuffer = ""; showToast("Elite mode: still a calculator."); }
     }
-    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
-      if (k === "Escape" && isGraphOpen()) { e.preventDefault(); closeGraph(); }
-      if (k === "Escape" && isUnitsOpen()) { e.preventDefault(); closeUnits(); }
-      return;
-    }
-    if (isUnitsOpen()) {
-      e.preventDefault();
-      if (k === "Escape" || k === "u" || k === "U") closeUnits();
-      return;
-    }
-    // ? toggles the shortcut help from anywhere (Shift+? on most layouts);
-    // Esc closes it first (v1.1.0)
+    // ? toggles the shortcut help from anywhere (Shift+? on most layouts)
     if (k === "?") {
       e.preventDefault();
-      if (helpModal && helpModal.classList.contains("show")) closeHelp();
-      else openHelp();
+      openHelp();
       return;
     }
     if (k === "g" || k === "G") {
       e.preventDefault();
-      if (isGraphOpen()) closeGraph(); else openGraph();
+      openGraph();
       return;
     }
     if (k === "u" || k === "U") {
       e.preventDefault();
-      if (isUnitsOpen()) closeUnits(); else openUnits();
+      openUnits();
       return;
     }
-    if (!isGraphOpen() && !(helpModal && helpModal.classList.contains("show"))) {
-      if (k === "ArrowUp" || k === "ArrowDown") {
-        e.preventDefault();
-        if (!history.length) return;
-        pushUndo();
-        recallHistory(k === "ArrowUp" ? 1 : -1);
-        haptic();
-        return;
-      }
-      const sciKeys = {
-        s: "sin", c: "cos", t: "tan",
-        l: "ln", r: "sqrt", q: "sq", i: "inv", f: "fact",
-        p: "pi",
-      };
-      const sciName = sciKeys[k];
-      if (sciName) {
-        e.preventDefault();
-        pushUndo();
-        applySci(sciName);
-        haptic();
-        return;
-      }
-    }
-    if (k === "Escape" && isGraphOpen()) {
+    if (k === "ArrowUp" || k === "ArrowDown") {
       e.preventDefault();
-      closeGraph();
+      if (!history.length) return;
+      pushUndo();
+      recallHistory(k === "ArrowUp" ? 1 : -1);
+      haptic();
       return;
     }
-    if (k === "Escape" && helpModal && helpModal.classList.contains("show")) {
+    const sciKeys = {
+      s: "sin", c: "cos", t: "tan",
+      l: "ln", r: "sqrt", q: "sq", i: "inv", f: "fact",
+      p: "pi",
+    };
+    const sciName = sciKeys[k];
+    if (sciName) {
       e.preventDefault();
-      closeHelp();
+      pushUndo();
+      applySci(sciName);
+      haptic();
       return;
     }
     if (keyMap[k] !== undefined) {
@@ -1376,17 +1546,27 @@
       if (v === "ce") { pushUndo(); clearEntry(); updateDisplay(); haptic(); return; }
       if (v === "clear") { pushUndo(); clearAll(); updateDisplay(); haptic(); return; }
       if (v === "percent") { pushUndo(); percent(); updateDisplay(); haptic(); return; }
+      if (v === "ans") { pushUndo(); recallAnswer(); haptic(); return; }
       const opMap = {"+":"+","-":"-","*":"*","÷":"/","^":"^"};
       if (opMap[v]) { pushUndo(); resetHistoryCursor(); inputOperator(opMap[v]); updateDisplay(); haptic(); return; }
     }
   });
 
-  angleIndicator.style.cursor = "pointer";
-  angleIndicator.addEventListener("click", () => {
-    angleMode = angleMode === "deg" ? "rad" : "deg";
+  function syncAngleUI() {
     angleIndicator.textContent = angleMode.toUpperCase();
+    angleIndicator.setAttribute("aria-label", "Angle mode " + angleMode.toUpperCase() + ". Activate to switch to " + (angleMode === "deg" ? "radians" : "degrees"));
+  }
+  function toggleAngle() {
+    angleMode = angleMode === "deg" ? "rad" : "deg";
+    try { localStorage.setItem("calc-angle", angleMode); } catch (e) {}
+    syncAngleUI();
     showToast("Angle: " + angleMode.toUpperCase());
     updateDisplay();
+  }
+  angleIndicator.style.cursor = "pointer";
+  angleIndicator.addEventListener("click", toggleAngle);
+  angleIndicator.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAngle(); }
   });
 
   // Haptics / sound
@@ -1427,11 +1607,23 @@
   });
   window.addEventListener("appinstalled", () => { if (installBtn) installBtn.hidden = true; showToast("Installed"); });
 
+  document.querySelectorAll(".greenit-modal").forEach((m) => {
+    m.setAttribute("inert", "");
+    m.addEventListener("keydown", (e) => trapModalTab(m, e));
+  });
+
   // Init
-  angleIndicator.textContent = angleMode.toUpperCase();
+  syncAngleUI();
   renderHistory();
   renderMemory();
   restoreSharedCalculation();
   updateDisplay();
   syncSettingsUI();
+  // PWA manifest shortcuts deep-link with #graph / #units / #help
+  const launch = parseLaunchHash(location.hash);
+  if (launch) {
+    if (launch.modal === "graph") openGraph();
+    else if (launch.modal === "units") openUnits();
+    else if (launch.modal === "help") openHelp();
+  }
 })();
