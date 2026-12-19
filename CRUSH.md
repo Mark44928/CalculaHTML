@@ -7,7 +7,6 @@ Static HTML/CSS/JS calculator. No build tooling, no dependencies. Open `index.ht
 ## Termux Notes
 
 - Working dir: `~/repos/CalculaHTML` (/data/data/com.termux/files/home/repos/CalculaHTML)
-- Use `TMPDIR=/data/data/com.termux/files/usr/tmp` for any temp work.
 - No FHS paths, no sudo.
 
 ## Conventions
