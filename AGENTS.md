@@ -36,6 +36,6 @@ Static HTML/CSS/JS calculator. No build tooling, no dependencies. Open `index.ht
 - `node tests/test_graph_presets.mjs` — graph-preset parsing/serialization regression tests (extracted via the GRAPH_PRESETS markers)
 - `node tests/test_share.mjs` — share-link codec regression tests (extracted via the SHARE markers)
 - `node tests/test_smoke.mjs` — DOM-stub smoke test: boots the whole engine against a hand-rolled DOM (init, keypad flow, Ans, angle toggle, modal key guard, history filter, copy guard)
-- `node tests/test_static.mjs` — static invariants: keypad rows fit the 5-column grid, no stale theme counts, valid JSON-LD, precision bounds match the clamp, changelog order, CRUSH.md ↔ AGENTS.md mirror
+- `node tests/test_static.mjs` — static invariants: keypad rows fit the 5-column grid, no stale theme counts, valid JSON-LD, precision bounds match the clamp, changelog order
 - `make sync-size` / `make sync-js` — sync `css/styles.css` / `js/app.js` into `index.html`
 - Manual smoke test in browser (the CSV download and `?` overlay need a real browser)

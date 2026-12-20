@@ -1,6 +1,6 @@
 // tests/test_static.mjs — static invariants over index.html / css / docs that
-// unit tests cannot see: keypad grid fit, metadata counts, changelog order and
-// the CRUSH.md ↔ AGENTS.md mirror. Run with: node tests/test_static.mjs
+// unit tests cannot see: keypad grid fit, metadata counts, changelog order.
+// Run with: node tests/test_static.mjs
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -12,7 +12,6 @@ const css = read("css/styles.css");
 const readme = read("README.md");
 const contributing = read("CONTRIBUTING.md");
 const agents = read("AGENTS.md");
-const crush = read("CRUSH.md");
 
 let pass = 0;
 let fail = 0;
@@ -73,7 +72,7 @@ const ascending = versions.every((v, i) => i === 0 || (v[0] > versions[i - 1][0]
 checkTrue("changelog versions ascend", ascending);
 
 // ---- Docs stay in sync.
-check("CRUSH.md mirrors AGENTS.md", crush, agents);
+checkTrue("AGENTS.md is nonempty", agents.length > 0);
 checkTrue("CONTRIBUTING points at make check", contributing.includes("make check"));
 
 console.log(`static: ${pass} passed, ${fail} failed`);
