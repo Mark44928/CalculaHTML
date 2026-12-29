@@ -25,10 +25,10 @@ plain HTML/CSS/JS, no frameworks, no build step.
 2. Open `index.html` directly in a browser, or serve it:
    `python3 -m http.server 8080`.
 3. Make your change. If you touch `js/app.js` or `css/styles.css`, sync the
-   single-file page afterwards: `make sync-js` / `make sync-size` — an edit that
+   single-file page afterwards: `make sync-js` / `make sync-size`. An edit that
    never reaches `index.html` is the silent-failure mode the sync check guards.
 4. Verify:
-   - `make check` — syntax checks, manifest, inline CSS/JS sync, theme-drift
+   - `make check`: syntax checks, manifest, inline CSS/JS sync, theme-drift
      guard and every test suite (this is what CI runs)
    - `node tests/test_smoke.mjs` and `node tests/test_static.mjs` for DOM-level
      and structural invariants (both are part of `make check`)

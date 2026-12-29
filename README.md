@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/github/stars/Mark44928/CalculaHTML?style=social" alt="Stars">
 </p>
 
-A responsive calculator that runs entirely in the browser: 17 themes plus a System (auto) mode, scientific functions, memory, a history tape, keyboard support, and offline PWA support.
+A responsive calculator that runs entirely in the browser. It has 17 themes plus a System (auto) mode, scientific functions, memory, a history tape, keyboard support and offline PWA support.
 
 **Live demo:** https://mark44928.github.io/CalculaHTML/
 
@@ -33,37 +33,38 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
 ## Features
 
 - Basic arithmetic: `+ − × ÷`, percentages, sign toggle, backspace
-- **Ans key** — insert the last answer (button or <kbd>A</kbd>); pressing `=`
+- **Ans key**: insert the last answer (button or <kbd>A</kbd>). Pressing `=`
   again repeats the last operation
 - Scientific functions: `sin cos tan log ln √ x² x³ x^y 1/x n!`, constants
   `π`, `e`, `τ` and `φ`
 - Memory: `MC MR M+ M− MS`
-- History tape with up to 100 entries — **live filter box** (matches
-  expression or result), copy it, or **download it as CSV**
+- History tape with up to 100 entries, plus a **live filter box** that matches
+  the expression or the result. Copy an entry, or **download the tape as CSV**
   (proper RFC 4180 quoting) for spreadsheets and record keeping
-- **Keyboard history recall** — press `↑` / `↓` to step through previous
-  expressions without leaving the keypad; typing resumes your draft
-- **Share links** — copy a URL that restores the latest calculation and result
+- **Keyboard history recall**: press `↑` / `↓` to step through previous
+  expressions without leaving the keypad. Typing resumes your draft
+- **Share links**: copy a URL that restores the latest calculation and result
   when opened (expression and value live in the URL fragment, no backend)
 - 17 themes + System (auto light/dark): Dark, Light, Gruvbox, Everforest, Tokyo Night, Dracula, Nord, Catppuccin Mocha, One Dark, Solarized Dark, Rose Pine, Monokai, GitHub Dark, Old Dark, Greenit, Bluney, Yellen
 - Keyboard support, copy result, angle mode (DEG/RAD) that **persists across
-  reloads** (and feeds the graph parser)
-- **Function graph** — press <kbd>G</kbd> for a canvas plot of `y = f(x)`:
-  `x`, `+ − * / ^`, `sin cos tan ln log log2 sqrt abs exp` and constants
-  `pi tau phi e`, implicit multiplication (`2x`, `3sin(x)`), custom x-range,
-  live redraw, a self-contained parser (no `eval`), one-tap **PNG export**
-  of the current plot, reusable **graph presets** — built-in trig,
-  polynomial, exponential and reciprocal curves, plus save/delete your own
-  ranges and formulas locally — and an optional `t` parameter with a slider
-  and **Play t** animation, plus an **Estimate area** toggle that approximates
-  ∫ f₁(x) dx over the current x-range (Simpson's rule, first curve only)
-- **Unit converter** — press <kbd>U</kbd> for length, mass, temperature, data,
+  reloads** and feeds the graph parser
+- **Function graph**: press <kbd>G</kbd> for a canvas plot of `y = f(x)`.
+  Accepts `x`, `+ − * / ^`, `sin cos tan ln log log2 sqrt abs exp` and the
+  constants `pi tau phi e`, implicit multiplication (`2x`, `3sin(x)`), a custom
+  x-range and live redraw. The parser is self-contained (no `eval`). You also get
+  one-tap **PNG export** of the current plot, reusable **graph presets**
+  (built-in trig, polynomial, exponential and reciprocal curves, plus your own
+  saved ranges and formulas kept locally), an optional `t` parameter with a
+  slider and **Play t** animation, and an **Estimate area** toggle that
+  approximates ∫ f₁(x) dx over the current x-range (Simpson's rule, first curve
+  only)
+- **Unit converter**: press <kbd>U</kbd> for length, mass, temperature, data,
   speed, time, volume, area and energy conversions, with swap and copy result
-- **Keyboard shortcut overlay** — press <kbd>?</kbd> any time to see every
+- **Keyboard shortcut overlay**: press <kbd>?</kbd> any time to see every
   shortcut (operators, scientific keys, percent semantics, Esc to close).
   Open dialogs own the keyboard while they are up: <kbd>Esc</kbd> (or the
-  dialog's own key — <kbd>G</kbd>, <kbd>U</kbd>, <kbd>?</kbd>) closes them and
-  no other key leaks into the calculator behind; focus is trapped inside and
+  dialog's own key, <kbd>G</kbd> / <kbd>U</kbd> / <kbd>?</kbd>) closes them and
+  no other key leaks into the calculator behind. Focus is trapped inside and
   returned to the opener on close
 - Responsive layout, accessible controls, reduced-motion friendly
 - Progressive Web App: installable, offline-capable (manifest + service
@@ -90,7 +91,7 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
   value, and **Play t** animates it without adding another parser or dependency.
 - v1.6.0 adds the graph **Estimate area** toggle: a 1000-panel Simpson's-rule
   estimate of ∫ f₁(x) dx over the current x-range (first curve only, even with
-  overlays plotted), shown in the status line; invalid, empty, non-finite or
+  overlays plotted), shown in the status line. Invalid, empty, non-finite or
   too-wide cases show an error instead of crashing. One new Simpson self-check,
   98 checks in total.
 - v1.8.0 adds the **Yellen** gold theme and refreshes the service-worker shell.
@@ -116,7 +117,7 @@ A responsive calculator that runs entirely in the browser: 17 themes plus a Syst
 
 ### Live
 
-Open https://mark44928.github.io/CalculaHTML/ — nothing to install.
+Open https://mark44928.github.io/CalculaHTML/. Nothing to install.
 
 ### Local
 
@@ -145,7 +146,7 @@ Switch themes from the dropdown or the color swatches. The choice is saved in `l
 | `Esc` | clear all (closes an open dialog first) |
 | `Delete` | clear entry |
 | `%` | percent |
-| `A` | Ans — insert the last answer |
+| `A` | Ans: insert the last answer |
 | `S` `C` `T` | sin / cos / tan |
 | `L` `R` `Q` `I` `F` | ln / √ / x² / 1÷x / n! |
 | `P` | π |
@@ -155,8 +156,8 @@ Switch themes from the dropdown or the color swatches. The choice is saved in `l
 
 While a dialog is open it owns the keyboard: <kbd>Esc</kbd> or the dialog's
 own key (<kbd>G</kbd>, <kbd>U</kbd>, <kbd>?</kbd>) closes it, and every other
-key — including <kbd>Ctrl</kbd>+<kbd>Z</kbd> — is kept away from the
-calculator behind it. Text fields inside dialogs keep their native keys.
+key, including <kbd>Ctrl</kbd>+<kbd>Z</kbd>, is kept away from the calculator
+behind it. Text fields inside dialogs keep their native keys.
 
 ## Project structure
 
@@ -197,9 +198,9 @@ make sync-js         # sync js/app.js into index.html <script id="calcEngine">
 make start           # python3 -m http.server 8080
 ```
 
-CI runs `make check` — syntax checks, manifest validation, inline CSS/JS sync,
-the theme-drift guard and every test suite — plus the CSV and logic suites,
-on every push and pull request.
+CI runs `make check` on every push and pull request: syntax checks, manifest
+validation, inline CSS/JS sync, the theme-drift guard and every test suite,
+plus the CSV and logic suites.
 
 ## Browser support
 
@@ -207,35 +208,34 @@ Recent Chrome, Edge, Firefox, and Safari. The layout uses `color-mix()` and mode
 
 ## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 Keep the project framework-free and dependency-free.
 
-
-## 🛠️ More from Mark44928
+## More from Mark44928
 
 Tiny tools from the same family:
 
-- [Pythonator](https://github.com/Mark44928/Pythonator) — Python rewrite of Plusalator — stdlib-only, `--eval`/`--json`
-- [Solvamath](https://github.com/Mark44928/Solvamath) — terminal math puzzle game — seven puzzle types, daily seed, achievements
-- [Bluney](https://github.com/Mark44928/Bluney) — blue-injected theme family — dark + light, single palette.json
-- [Fluffless Prompt](https://github.com/Mark44928/FlufflessPrompt) — quiet Oh My Zsh theme — Git state, exit codes, clock
-- [Weatui](https://github.com/Mark44928/Weatui) — friendly Open-Meteo weather TUI — saved cities, forecasts, no API key
-- [Yellen](https://github.com/Mark44928/Yellen) — golden-yellow theme family — dark + light, single palette.json
-- [Mark44928](https://github.com/Mark44928) — profile and project index
-- [plusafetch](https://github.com/Mark44928/plusafetch) — C++23 fetch for Termux — ~23 ms, zero subprocesses on the default path
-- [Plusalator](https://github.com/Mark44928/Plusalator) — C++17 calculator REPL — Qalculate-flavored, ghost autosuggest, 19 themes
-- [GrubBlastersHTML](https://github.com/Mark44928/GrubBlastersHTML) — Turn-based artillery in one HTML file — 73 weapons, fully destructible terrain
-- [SnakTUI](https://github.com/Mark44928/SnakTUI) — Snake game for the terminal — Textual + Python
-- [Easy-Termux-Package-Manager](https://github.com/Mark44928/Easy-Termux-Package-Manager) — fzf-driven package manager for Termux — snapshots, audit, 194 tests
-- [NoNameOS](https://github.com/Mark44928/NoNameOS) — OS simulation in a single C++17 file — virtual FS, real shell
-- [Greenit](https://github.com/Mark44928/Greenit) — green-injected theme family — dark + light, single palette.json
-- [android12-fastfetch](https://github.com/Mark44928/android12-fastfetch) — fastfetch config for Android 12 + native X11 Termux desktops
-- [debloat-android-tv](https://github.com/Mark44928/debloat-android-tv) — ADB debloat for rooted Android 9+ TV sticks & boxes
-- [Android9-audios](https://github.com/Mark44928/Android9-audios) — 217 stock Android 9 system sounds + per-file SHA-256
+- [Pythonator](https://github.com/Mark44928/Pythonator): a Python rewrite of Plusalator, stdlib-only, with `--eval`/`--json`
+- [Solvamath](https://github.com/Mark44928/Solvamath): terminal math puzzle game with seven puzzle types, daily seed and achievements
+- [Bluney](https://github.com/Mark44928/Bluney): blue-injected theme family, dark and light, from a single palette.json
+- [Fluffless Prompt](https://github.com/Mark44928/FlufflessPrompt): quiet Oh My Zsh theme showing Git state, exit codes and the clock
+- [Weatui](https://github.com/Mark44928/Weatui): friendly Open-Meteo weather TUI with saved cities and forecasts, no API key
+- [Yellen](https://github.com/Mark44928/Yellen): golden-yellow theme family, dark and light, from a single palette.json
+- [Mark44928](https://github.com/Mark44928): profile and project index
+- [plusafetch](https://github.com/Mark44928/plusafetch): C++23 fetch for Termux, ~23 ms, zero subprocesses on the default path
+- [Plusalator](https://github.com/Mark44928/Plusalator): C++17 calculator REPL, Qalculate-flavored, ghost autosuggest, 19 themes
+- [GrubBlastersHTML](https://github.com/Mark44928/GrubBlastersHTML): turn-based artillery in one HTML file, 73 weapons, fully destructible terrain
+- [SnakTUI](https://github.com/Mark44928/SnakTUI): Snake game for the terminal, Textual + Python
+- [Easy-Termux-Package-Manager](https://github.com/Mark44928/Easy-Termux-Package-Manager): fzf-driven package manager for Termux with snapshots, audit and 194 tests
+- [NoNameOS](https://github.com/Mark44928/NoNameOS): OS simulation in a single C++17 file, virtual FS, real shell
+- [Greenit](https://github.com/Mark44928/Greenit): green-injected theme family, dark and light, from a single palette.json
+- [android12-fastfetch](https://github.com/Mark44928/android12-fastfetch): fastfetch config for Android 12 + native X11 Termux desktops
+- [debloat-android-tv](https://github.com/Mark44928/debloat-android-tv): ADB debloat for rooted Android 9+ TV sticks & boxes
+- [Android9-audios](https://github.com/Mark44928/Android9-audios): 217 stock Android 9 system sounds + per-file SHA-256
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ---
 
@@ -245,4 +245,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-**More projects:** [Mark44928's hub](https://mark44928.github.io/Mark44928/) — a family of mostly small tools for Termux, Linux, and the terminal; a few TUIs lean on Textual or FTXUI.
+**More projects:** [Mark44928's hub](https://mark44928.github.io/Mark44928/), a family of mostly small tools for Termux, Linux, and the terminal; a few TUIs lean on Textual or FTXUI.
