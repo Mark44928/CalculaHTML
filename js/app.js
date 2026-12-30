@@ -98,6 +98,8 @@
   const KEYGUARD_STACK = ["graph", "units", "help", "settings", "greenit"];
   const KEYGUARD_TOGGLES = { graph: ["g", "G"], units: ["u", "U"], help: ["?"], settings: [], greenit: [] };
   function keyGuard(openModals, key, targetTag) {
+    // A focused button owns Enter/Space activation — let the browser click it.
+    if (String(targetTag || "") === "BUTTON" && (key === "Enter" || key === " ")) return "native";
     const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(String(targetTag || ""));
     const open = KEYGUARD_STACK.filter((name) => !!(openModals && openModals[name]));
     if (inField) {
